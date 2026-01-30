@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#131F24">
+    <title>情绪直传</title>
+    
+    <!-- 字体 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+SC:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons - 专业SVG图标库 -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    
+    <!-- 动画库 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tsparticles-confetti@2.12.0/tsparticles.confetti.bundle.min.js"></script>
+    
+    <link rel="stylesheet" href="styles-pro.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 启动页 -->
+        <div id="splash-screen" class="screen active">
+            <div class="splash-content">
+                <div class="splash-logo">
+                    <div class="logo-icon">
+                        <i data-lucide="heart" class="logo-heart"></i>
+                    </div>
+                </div>
+                <h1 class="splash-title">情绪直传</h1>
+                <p class="splash-subtitle">隔得远，心很近</p>
+                <div class="splash-loader">
+                    <div class="loader-spinner"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 欢迎页/登录页 -->
+        <div id="welcome-screen" class="screen">
+            <div class="welcome-content">
+                <div class="welcome-illustration">
+                    <div class="illustration-circle">
+                        <i data-lucide="users" class="illustration-icon"></i>
+                    </div>
+                </div>
+                <h1 class="welcome-title">欢迎使用情绪直传</h1>
+                <p class="welcome-desc">
+                    用最简单的方式，让远方的TA知道你的状态<br>
+                    无需长篇大论，一键传递情绪
+                </p>
+                
+                <div class="welcome-features">
+                    <div class="feature-item">
+                        <div class="feature-icon-wrap">
+                            <i data-lucide="zap"></i>
+                        </div>
+                        <span class="feature-text">一键发送</span>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon-wrap">
+                            <i data-lucide="sparkles"></i>
+                        </div>
+                        <span class="feature-text">动画反馈</span>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon-wrap">
+                            <i data-lucide="lock"></i>
+                        </div>
+                        <span class="feature-text">专属绑定</span>
+                    </div>
+                </div>
+
+                <div class="welcome-actions">
+                    <button class="btn btn-primary btn-large btn-block" onclick="showLoginModal()">
+                        开始使用
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 主页面 -->
+        <div id="main-screen" class="screen">
+            <!-- 顶部导航 -->
+            <header class="main-header">
+                <div class="header-left">
+                    <div class="app-logo-small">
+                        <i data-lucide="heart"></i>
+                    </div>
+                    <span class="app-name">情绪直传</span>
+                </div>
+                <div class="header-right">
+                    <button class="header-btn" onclick="showSettingsModal()">
+                        <i data-lucide="settings"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- 页面内容区 -->
+            <main class="main-content">
+                <!-- 首页 - 关系列表 -->
+                <div id="home-page" class="page active">
+                    <!-- 已绑定关系 -->
+                    <section class="relations-section">
+                        <div class="section-header">
+                            <h2 class="section-title">我的关系</h2>
+                            <button class="btn btn-text btn-small" onclick="showPage('bind')">
+                                <i data-lucide="plus"></i>
+                                添加
+                            </button>
+                        </div>
+                        
+                        <div class="relations-list" id="relations-list">
+                            <!-- 空状态 -->
+                            <div class="empty-state" id="empty-relations">
+                                <div class="empty-icon">
+                                    <i data-lucide="user-plus"></i>
+                                </div>
+                                <p class="empty-title">还没有绑定任何人</p>
+                                <p class="empty-desc">添加你的家人、恋人或挚友，开始传递情绪</p>
+                                <button class="btn btn-primary" onclick="showPage('bind')">
+                                    <i data-lucide="link"></i>
+                                    绑定关系
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 快捷操作 -->
+                    <section class="quick-actions-section" id="quick-actions" style="display: none;">
+                        <div class="section-header">
+                            <h2 class="section-title">快捷发送</h2>
+                        </div>
+                        <div class="quick-actions-grid">
+                            <button class="quick-action-btn" onclick="quickSend('thinking')">
+                                <i data-lucide="cloud"></i>
+                                <span>想你了</span>
+                            </button>
+                            <button class="quick-action-btn" onclick="quickSend('safe')">
+                                <i data-lucide="shield-check"></i>
+                                <span>平安</span>
+                            </button>
+                            <button class="quick-action-btn" onclick="quickSend('busy')">
+                                <i data-lucide="briefcase"></i>
+                                <span>忙碌中</span>
+                            </button>
+                            <button class="quick-action-btn" onclick="quickSend('free')">
+                                <i data-lucide="coffee"></i>
+                                <span>有空</span>
+                            </button>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- 动态页 - 情绪标签 -->
+                <div id="status-page" class="page">
+                    <section class="status-section">
+                        <div class="section-header">
+                            <h2 class="section-title">选择状态</h2>
+                        </div>
+                        
+                        <!-- 状态分类 -->
+                        <div class="status-category">
+                            <h3 class="category-title">
+                                <i data-lucide="battery-low"></i>
+                                需要关心
+                            </h3>
+                            <div class="status-grid" id="negative-status">
+                                <!-- 动态渲染 -->
+                            </div>
+                        </div>
+
+                        <div class="status-category">
+                            <h3 class="category-title">
+                                <i data-lucide="sun"></i>
+                                分享心情
+                            </h3>
+                            <div class="status-grid" id="positive-status">
+                                <!-- 动态渲染 -->
+                            </div>
+                        </div>
+
+                        <div class="status-category" id="custom-status-section" style="display: none;">
+                            <h3 class="category-title">
+                                <i data-lucide="star"></i>
+                                我的专属
+                            </h3>
+                            <div class="status-grid" id="custom-status">
+                                <!-- 动态渲染 -->
+                            </div>
+                        </div>
+
+                        <!-- 添加自定义 -->
+                        <button class="add-status-btn" onclick="showAddStatusModal()">
+                            <i data-lucide="plus-circle"></i>
+                            <span>添加自定义状态</span>
+                        </button>
+                    </section>
+                </div>
+
+                <!-- 绑定页 -->
+                <div id="bind-page" class="page">
+                    <div class="bind-container">
+                        <div class="bind-header">
+                            <h2>绑定新关系</h2>
+                            <p>分享邀请码，建立专属连接</p>
+                        </div>
+
+                        <!-- 我的邀请码 -->
+                        <div class="invite-card">
+                            <div class="invite-card-header">
+                                <i data-lucide="qr-code"></i>
+                                <span>我的邀请码</span>
+                            </div>
+                            <div class="invite-code-display">
+                                <span class="invite-code" id="my-invite-code">------</span>
+                            </div>
+                            <div class="invite-actions">
+                                <button class="btn btn-secondary" onclick="generateInviteCode()">
+                                    <i data-lucide="refresh-cw"></i>
+                                    刷新
+                                </button>
+                                <button class="btn btn-primary" onclick="copyInviteCode()">
+                                    <i data-lucide="copy"></i>
+                                    复制
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="divider">
+                            <span>或者输入对方的邀请码</span>
+                        </div>
+
+                        <!-- 输入对方邀请码 -->
+                        <div class="input-card">
+                            <div class="input-group">
+                                <label>邀请码</label>
+                                <input type="text" 
+                                       id="partner-code-input" 
+                                       class="input-field input-code" 
+                                       placeholder="输入6位邀请码"
+                                       maxlength="6"
+                                       oninput="this.value = this.value.toUpperCase()">
+                            </div>
+                            
+                            <div class="input-group">
+                                <label>关系类型</label>
+                                <div class="relation-options">
+                                    <label class="relation-option">
+                                        <input type="radio" name="relation" value="lover" checked>
+                                        <div class="option-content">
+                                            <i data-lucide="heart"></i>
+                                            <span>恋人</span>
+                                        </div>
+                                    </label>
+                                    <label class="relation-option">
+                                        <input type="radio" name="relation" value="family">
+                                        <div class="option-content">
+                                            <i data-lucide="home"></i>
+                                            <span>家人</span>
+                                        </div>
+                                    </label>
+                                    <label class="relation-option">
+                                        <input type="radio" name="relation" value="friend">
+                                        <div class="option-content">
+                                            <i data-lucide="users"></i>
+                                            <span>挚友</span>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <button class="btn btn-primary btn-large btn-block" onclick="bindPartner()">
+                                确认绑定
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 个人中心页 -->
+                <div id="profile-page" class="page">
+                    <div class="profile-container">
+                        <!-- 用户信息 -->
+                        <div class="profile-header">
+                            <div class="profile-avatar" onclick="changeAvatar()">
+                                <i data-lucide="user" id="user-avatar-icon"></i>
+                            </div>
+                            <h2 class="profile-name" id="user-name-display">用户</h2>
+                            <p class="profile-phone" id="user-phone-display">未登录</p>
+                        </div>
+
+                        <!-- 统计 -->
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <i data-lucide="flame"></i>
+                                </div>
+                                <div class="stat-value" id="profile-streak">0</div>
+                                <div class="stat-label">连续天数</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <i data-lucide="send"></i>
+                                </div>
+                                <div class="stat-value" id="profile-sent">0</div>
+                                <div class="stat-label">发送次数</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <i data-lucide="link"></i>
+                                </div>
+                                <div class="stat-value" id="profile-binds">0</div>
+                                <div class="stat-label">绑定关系</div>
+                            </div>
+                        </div>
+
+                        <!-- 设置项 -->
+                        <div class="settings-section">
+                            <h3 class="section-subtitle">设置</h3>
+                            <div class="settings-list">
+                                <div class="setting-item" onclick="toggleNotification()">
+                                    <div class="setting-left">
+                                        <i data-lucide="bell"></i>
+                                        <span>消息通知</span>
+                                    </div>
+                                    <div class="toggle-switch" id="notification-toggle">
+                                        <div class="toggle-slider"></div>
+                                    </div>
+                                </div>
+                                <div class="setting-item" onclick="showAbout()">
+                                    <div class="setting-left">
+                                        <i data-lucide="info"></i>
+                                        <span>关于我们</span>
+                                    </div>
+                                    <i data-lucide="chevron-right" class="setting-arrow"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 退出按钮 -->
+                        <button class="btn btn-danger btn-block" onclick="logout()">
+                            <i data-lucide="log-out"></i>
+                            退出登录
+                        </button>
+                    </div>
+                </div>
+            </main>
+
+            <!-- 底部导航 -->
+            <nav class="bottom-nav">
+                <button class="nav-item active" data-page="home" onclick="showPage('home')">
+                    <i data-lucide="home"></i>
+                    <span>首页</span>
+                </button>
+                <button class="nav-item" data-page="status" onclick="showPage('status')">
+                    <i data-lucide="smile"></i>
+                    <span>动态</span>
+                </button>
+                <button class="nav-item" data-page="bind" onclick="showPage('bind')">
+                    <i data-lucide="link"></i>
+                    <span>绑定</span>
+                </button>
+                <button class="nav-item" data-page="profile" onclick="showPage('profile')">
+                    <i data-lucide="user"></i>
+                    <span>我的</span>
+                </button>
+            </nav>
+        </div>
+    </div>
+
+    <!-- 模态框 -->
+    <div id="modal-container">
+        <!-- 登录模态框 -->
+        <div id="login-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>登录 / 注册</h3>
+                    <button class="modal-close" onclick="hideModal('login-modal')">
+                        <i data-lucide="x"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p class="demo-notice">
+                        <i data-lucide="info"></i>
+                        演示版本：无需真实验证码，点击下方按钮直接体验
+                    </p>
+                    
+                    <div class="input-group">
+                        <label>手机号</label>
+                        <input type="tel" id="phone-input" class="input-field" placeholder="请输入手机号" maxlength="11">
+                    </div>
+                    <div class="input-group">
+                        <label>验证码</label>
+                        <div class="input-row">
+                            <input type="text" id="sms-code-input" class="input-field" placeholder="演示模式无需验证码" maxlength="6" disabled>
+                            <button class="btn btn-secondary" id="send-code-btn" disabled>
+                                演示模式
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-primary btn-large btn-block" onclick="quickStart()">
+                        <i data-lucide="play"></i>
+                        开始体验
+                    </button>
+                    
+                    <p class="login-tip">演示版本将创建临时账号，数据保存在本地</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 添加状态模态框 -->
+        <div id="add-status-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>添加自定义状态</h3>
+                    <button class="modal-close" onclick="hideModal('add-status-modal')">
+                        <i data-lucide="x"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="input-group">
+                        <label>状态文字</label>
+                        <input type="text" id="new-status-text" class="input-field" placeholder="如：想你了、加班中" maxlength="12">
+                        <span class="input-hint">建议1-6字，最多12字</span>
+                    </div>
+                    <div class="input-group">
+                        <label>选择颜色</label>
+                        <div class="color-options">
+                            <label class="color-option">
+                                <input type="radio" name="status-color" value="blue" checked>
+                                <span class="color-circle blue"></span>
+                            </label>
+                            <label class="color-option">
+                                <input type="radio" name="status-color" value="green">
+                                <span class="color-circle green"></span>
+                            </label>
+                            <label class="color-option">
+                                <input type="radio" name="status-color" value="orange">
+                                <span class="color-circle orange"></span>
+                            </label>
+                            <label class="color-option">
+                                <input type="radio" name="status-color" value="pink">
+                                <span class="color-circle pink"></span>
+                            </label>
+                            <label class="color-option">
+                                <input type="radio" name="status-color" value="purple">
+                                <span class="color-circle purple"></span>
+                            </label>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary btn-block" onclick="addCustomStatus()">
+                        添加
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 发送确认模态框 -->
+        <div id="send-modal" class="modal">
+            <div class="modal-content modal-small">
+                <div class="modal-header">
+                    <h3>发送状态</h3>
+                    <button class="modal-close" onclick="hideModal('send-modal')">
+                        <i data-lucide="x"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p class="send-preview">
+                        <span id="send-status-text">状态</span>
+                    </p>
+                    <p class="send-to">发送给：<strong id="send-to-name">--</strong></p>
+                    <div class="modal-actions">
+                        <button class="btn btn-secondary" onclick="hideModal('send-modal')">取消</button>
+                        <button class="btn btn-primary" onclick="confirmSend()">
+                            <i data-lucide="send"></i>
+                            发送
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 发送成功 -->
+        <div id="success-modal" class="modal modal-transparent">
+            <div class="success-content">
+                <div class="success-icon">
+                    <i data-lucide="check-circle"></i>
+                </div>
+                <p class="success-text">发送成功</p>
+            </div>
+        </div>
+
+        <!-- 设置模态框 -->
+        <div id="settings-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>设置</h3>
+                    <button class="modal-close" onclick="hideModal('settings-modal')">
+                        <i data-lucide="x"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="settings-list">
+                        <div class="setting-item" onclick="toggleNotification()">
+                            <div class="setting-left">
+                                <i data-lucide="bell"></i>
+                                <span>消息通知</span>
+                            </div>
+                            <div class="toggle-switch" id="settings-notification-toggle">
+                                <div class="toggle-slider"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast">
+        <i data-lucide="check" class="toast-icon"></i>
+        <span class="toast-text"></span>
+    </div>
+
+    <!-- 关系详情面板 -->
+    <div id="relation-panel" class="slide-panel">
+        <div class="panel-header">
+            <button class="panel-back" onclick="closeRelationPanel()">
+                <i data-lucide="arrow-left"></i>
+            </button>
+            <h3 class="panel-title" id="panel-relation-name">关系名称</h3>
+            <button class="panel-action" onclick="showRelationOptions()">
+                <i data-lucide="more-vertical"></i>
+            </button>
+        </div>
+        <div class="panel-content">
+            <!-- 对方最新状态 -->
+            <div class="partner-status-card" id="partner-status-card">
+                <div class="status-label">TA的状态</div>
+                <div class="status-content" id="partner-status-content">
+                    <i data-lucide="message-circle"></i>
+                    <span>等待TA的状态...</span>
+                </div>
+                <div class="status-time" id="partner-status-time"></div>
+            </div>
+
+            <!-- 快捷发送 -->
+            <div class="quick-send-section">
+                <h4>快捷发送</h4>
+                <div class="quick-send-grid">
+                    <button class="quick-send-btn" onclick="sendStatus('thinking')">
+                        <i data-lucide="heart"></i>
+                        想你了
+                    </button>
+                    <button class="quick-send-btn" onclick="sendStatus('safe')">
+                        <i data-lucide="shield-check"></i>
+                        平安
+                    </button>
+                    <button class="quick-send-btn" onclick="sendStatus('busy')">
+                        <i data-lucide="briefcase"></i>
+                        忙碌中
+                    </button>
+                    <button class="quick-send-btn" onclick="sendStatus('free')">
+                        <i data-lucide="coffee"></i>
+                        有空
+                    </button>
+                </div>
+                <button class="btn btn-secondary btn-block" onclick="showPage('status'); closeRelationPanel();">
+                    <i data-lucide="list"></i>
+                    查看更多状态
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app-pro.js"></script>
+</body>
+</html>
